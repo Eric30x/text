@@ -6,29 +6,35 @@
 
 学号：8208251117
 
-日期：6.3
+日期：6.11
 
 # 总览
 
-本次解题报告中，共完成 15 道题目。
+本次解题报告中，共完成 20 道题目。
 
-| 题目名称 | 难度 | 知识点 |
-| -------- | ---- | ------ |
-| 【深基16.例1】淘汰赛    |     普及- |    队列    |
-|        【深基16.例3】二叉树深度  |  普及-    |     二叉树   |
-|     猫猫和企鹅     |  普及-    |    BFS,邻接表    |
-|    P1030  求先序排列      |     普及- |      二叉树，递归  |
-| 新二叉树  |  普及-      |   二叉树，递归  |   
-|P1229 遍历问题| 普及- |二叉树   |  
-|绘制二叉树   |    普及+/提高 |    二叉树   |  
-|  【模板】并查集   |     普及/提高- |      并查集  |
-| 亲戚  |  普及/提高-      |   二叉树  |   
-|【模板】哈夫曼编码| 普及/提高- |二叉树   |  
-|图的遍历   |    普及+/提高 |   图   |  
-|  最小生成树   |     普及/提高- |      最小生成树  |
-| 最短网络 |  普及/提高-      |   二叉树  |   
-|营救| 普及/提高- |二叉树   |  
-|最长路   |    普及+/提高 |   图   |  
+| 题目名称                              | 难度       | 知识点       |
+| ------------------------------------- | ---------- | ------------ |
+| 【深基16.例1】淘汰赛                  | 普及-      | 队列         |
+| 【深基16.例3】二叉树深度              | 普及-      | 二叉树       |
+| 猫猫和企鹅                            | 普及-      | BFS,邻接表   |
+| P1030  求先序排列                     | 普及-      | 二叉树，递归 |
+| 新二叉树                              | 普及-      | 二叉树，递归 |
+| P1229 遍历问题                        | 普及-      | 二叉树       |
+| 绘制二叉树                            | 普及+/提高 | 二叉树       |
+| 【模板】并查集                        | 普及/提高- | 并查集       |
+| 亲戚                                  | 普及/提高- | 二叉树       |
+| 【模板】哈夫曼编码                    | 普及/提高- | 二叉树       |
+| 图的遍历                              | 普及+/提高 | 图           |
+| 最小生成树                            | 普及/提高- | 最小生成树   |
+| 最短网络                              | 普及/提高- | 二叉树       |
+| 营救                                  | 普及/提高- | 二叉树       |
+| 最长路                                | 普及+/提高 | 图           |
+| 最大食物链计数                        | 普及+/提高 | 图，拓扑排序 |
+| 租用游艇                              | 普及+/提高 | 图，最短路径 |
+| 【模板】单源最短路径（标准版）        | 普及+/提高 | 图，最短路径 |
+| P8802 [蓝桥杯 2022 国 B] 出差         | 普及+/提高 | 图，最短路径 |
+| P2984 [USACO10FEB] Chocolate Giving S | 普及+/提高 | 图，最短路径 |
+
 
 
 
@@ -170,7 +176,6 @@ int main(){
 }
 
 ```
-
 # 3.P5908 猫猫和企鹅
 
 ## 题目信息
@@ -235,7 +240,6 @@ int main(){
     cout<<c<<endl;
 }
 ```
-
 # 4.P1030 [NOIP 2001 普及组] 求先序排列
 
 ## 题目信息
@@ -1021,6 +1025,358 @@ int main() {
         }
     }
     cout << (dist[n] == INT_MIN ? -1 : dist[n]) << endl;
+    return 0;
+}
+```
+# 16.最大食物链计数
+
+## 题目信息
+
+题目链接：https://www.luogu.com.cn/problem/P4017#ide
+知识点：拓扑排序+动态规划
+
+## 题目简述
+
+> 题目要求求一个最大食物链，最左端是不会捕食其他生物的生产者，最右端是不会被其他生物捕食的消费者
+> 
+> 
+> 
+>
+> 
+
+## 题目分析
+1.读完题目后分析发现，翻译成图论，抽象出一个DAG，进行拓扑排序的同时进行动态规划，把大问题拆成小问题，并保存已经求出的结果，避免重复计算。
+## 代码实现
+![alt text](image-13.png)
+```
+#include <iostream>
+#include <vector>
+#include <queue>
+using namespace std;
+const int MOD = 80112002;
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n, m;
+    cin >> n >> m;
+    vector<vector<int>> graph(n + 1);
+    vector<int> indegree(n + 1, 0);
+    vector<int> outdegree(n + 1, 0);
+
+    for (int i = 0; i < m; i++) {
+        int a, b;
+        cin >> a >> b;
+
+        graph[a].push_back(b);
+        indegree[b]++;
+        outdegree[a]++;
+    }
+    vector<long long> dp(n + 1, 0);
+    queue<int> q;
+    for (int i = 1; i <= n; i++) {
+        if (indegree[i] == 0) {
+            q.push(i);
+            dp[i] = 1;
+        }
+    }
+    while (!q.empty()) {
+        int u = q.front();
+        q.pop();
+        for (int v : graph[u]) {
+            dp[v] = (dp[v] + dp[u]) % MOD;
+            indegree[v]--;
+            if (indegree[v] == 0) {
+                q.push(v);
+            }
+        }
+    }
+    long long ans = 0;
+    for (int i = 1; i <= n; i++) {
+        if (outdegree[i] == 0) {
+            ans = (ans + dp[i]) % MOD;
+        }
+    }
+    cout << ans << '\n';
+    return 0;
+}
+```
+# 17.租用游艇
+
+## 题目信息
+
+题目链接：https://www.luogu.com.cn/problem/P1359#ide
+知识点：最短路径
+
+## 题目简述
+
+> 题目要求求1到n的最短路径
+> 
+> 
+> 
+>
+> 
+
+## 题目分析
+1.读完题目后分析发现，翻译成图论，抽象出一个邻接表，进行迪杰斯特拉算法
+## 代码实现
+![alt text](image-14.png)
+```
+#include <iostream>
+#include <vector>
+#include <queue>
+#include <climits>
+using namespace std;
+typedef pair<int,int> pii;
+vector<int> dijkstra(vector<vector<pii>>& graph,int n){
+    vector<int> dist(n+1, INT_MAX);
+    priority_queue<pii, vector<pii>, greater<pii>> pq;
+    dist[1]=0;
+    pq.push({0,1});
+    while(!pq.empty()){
+        int currentDist=pq.top().first;
+        int u=pq.top().second;
+        pq.pop();
+        if(currentDist>dist[u])
+            continue;
+
+        for(auto edge:graph[u]){
+            int v=edge.first;
+            int weight=edge.second;
+            if(dist[v]>dist[u]+weight){
+                dist[v]=dist[u]+weight;
+                pq.push({dist[v],v});
+            }
+        }
+    }
+    return dist;
+}
+int main(){
+    int n;
+    cin>>n;
+    vector<vector<pii>> graph(n+1);
+    for(int i=1;i<=n-1;i++){
+        for(int j=i+1;j<=n;j++){
+            int w;
+            cin>>w;
+            graph[i].push_back({j,w});
+        }
+    }
+    vector<int> dist=dijkstra(graph,n);
+    cout<<dist[n]<<endl;
+    return 0;
+}
+```
+# 18.单源最短路径（标准版）
+
+## 题目信息
+
+题目链接：https://www.luogu.com.cn/problem/P4779#ide
+知识点：迪杰斯特拉算法
+
+## 题目简述
+
+> 题目要求求单源最短路径
+> 
+> 
+>
+> 
+
+## 题目分析
+1.读完题目后分析发现，翻译成图论，求单源最短路径，这是迪杰斯特拉算法的模板
+## 代码实现
+![alt text](image-15.png)
+```
+#include <iostream>
+#include <vector>
+#include <queue>
+using namespace std;
+
+typedef pair<long long,int> pii;
+
+vector<long long> dijkstra(vector<vector<pii>>& graph,int start){
+    int n=graph.size()-1;
+
+    vector<long long> dist(n+1,1e18);
+
+    priority_queue<pii,vector<pii>,greater<pii>> pq;
+
+    dist[start]=0;
+    pq.push({0,start});
+
+    while(!pq.empty()){
+        auto [d,u]=pq.top();
+        pq.pop();
+
+        if(d!=dist[u]) continue;
+
+        for(auto [v,w]:graph[u]){
+            if(dist[v]>dist[u]+w){
+                dist[v]=dist[u]+w;
+                pq.push({dist[v],v});
+            }
+        }
+    }
+
+    return dist;
+}
+
+
+int main(){
+    int n,m,s;
+    cin>>n>>m>>s;
+
+    vector<vector<pii>> graph(n+1);
+
+    for(int i=0;i<m;i++){
+        int x,y,z;
+        cin>>x>>y>>z;
+        graph[x].push_back({y,z});
+    }
+
+    vector<long long> dist=dijkstra(graph,s);
+
+    for(int i=1;i<=n;i++){
+        cout<<dist[i]<<" ";
+    }
+
+    return 0;
+}
+```
+# 19.[蓝桥杯 2022 国 B] 出差
+
+## 题目信息
+
+题目链接：https://www.luogu.com.cn/problem/P8802
+知识点：迪杰斯特拉算法
+
+## 题目简述
+
+> 题目要求求起点到终点的最短路径
+> 
+> 
+>
+> 
+
+## 题目分析
+1.读完题目后分析发现，翻译成图论，求最短路径，想到Dijkstra算法，但是这题有一个特殊的地方是除了边权还有点权，所以可以把点权和边权加起来在使用Dijkstra算法，但是有一个需要注意的点是到达N以后，N的隔离时间是不需要算的，在最后求解时需要减去
+## 代码实现
+![alt text](image-16.png)
+```
+#include <iostream>
+#include <vector>
+#include <queue>
+using namespace std;
+typedef pair<int,int> pii;
+vector<long long>Dijkstra(vector<vector<pii>>&graph,vector<int>&time){
+    int n = graph.size() - 1;
+    vector<long long> dist(n+1, 1e18);
+    priority_queue<pii,vector<pii>,greater<pii>> pq;
+    dist[1]=0;
+    pq.push({0,1});
+    while(!pq.empty()){
+        auto [d,u]=pq.top();
+        pq.pop();
+        if(d != dist[u]) continue;
+        for(auto[v,w]:graph[u]){
+            if(dist[v]>dist[u]+w){
+                dist[v]=dist[u]+w;
+                pq.push({dist[v],v});
+            }
+        }
+    }
+    return dist;
+}
+int main(){
+    int n,m;
+    cin>>n>>m;
+    vector<int>time(n+1);
+    for(int i=1;i<=n;i++){
+        int t;
+        cin>>t;
+        time[i]=t;
+    }
+    vector<vector<pii>>graph(n+1);
+    for(int i=1;i<=m;i++){
+        int u,v,w;
+        cin>>u>>v>>w;
+        int w1=w+time[v];
+        int w2=w+time[u];
+        graph[u].push_back({v,w1});
+        graph[v].push_back({u,w2});
+    }
+    vector<long long> dist = Dijkstra(graph,time);
+    int x=dist[n];
+    cout << dist[n] - time[n];
+}
+```
+# 20. [USACO10FEB] Chocolate Giving S
+
+## 题目信息
+
+题目链接：https://www.luogu.com.cn/problem/P2984
+知识点：Dijkstra算法
+## 题目简述
+
+> 题目要求求起点到终点的最短路径
+> 
+> 
+>
+> 
+
+## 题目分析
+1根据题目要求，这是一个最短路径问题，自然想到Dijkstra算法，仔细读题目发现这不是普通的最短路径问题，而是必须要经过节点一的最短路径问题。如果必须要经过节点一的话，假如从P节点到Q节点，那么我们可以用从节点1到Q的最短路径加上从节点1到P的最短路径，这样就是从节点P到Q的最短路径。那么我们可以用Dijkstra算法计算出从节点1到任意一个节点的距离，再找出到P和Q的距离相加即可，接下来我解释Dijkstra算法的具体实现过程。我们创建一个距离数组dist，记录从起点到每个节点的最短路径，在创建一个优先队列，优先队列可以帮助我们从小到大排序，比较方便，每次弹出优先队列中权重最小的，在遍历它的邻居，加入优先队列，然后计算起点到新节点的距离是否比之前记录的小，如果小就更新dist数组，如果大就跳过，直到队列中的所有节点遍历完。
+## 代码实现
+![alt text](image-17.png)
+```
+#include <iostream>
+#include <vector>
+#include <queue>
+#include <climits>
+using namespace std;
+vector<int> dijkstra(vector<vector<pair<int,int>>>& p, int start) {
+    int n = p.size();
+    vector<int> dist(n, INT_MAX);
+    priority_queue<pair<int,int>, vector<pair<int,int>>, greater<pair<int,int>>> q;
+    dist[start] = 0;
+    q.push({0, start});
+    while (!q.empty()) {
+        int cD = q.top().first;
+        int u = q.top().second;
+        q.pop();
+        
+        if (cD > dist[u]) {
+            continue;
+        }       
+        for (auto& e : p[u]) {
+            int v = e.first;
+            int w = e.second;
+            int nD = dist[u] + w;
+            if (nD < dist[v]) {
+                dist[v] = nD;
+                q.push({dist[v], v});
+            }
+        }
+    }
+    return dist;
+}
+int main() {
+    int N, M, B;
+    cin >> N >> M >> B;
+    vector<vector<pair<int,int>>> p(N + 1);
+    for (int i = 0; i < M; i++) {
+        int u, v, w;
+        cin >> u >> v >> w;
+        p[u].push_back({v, w});
+        p[v].push_back({u, w});
+    }
+    vector<int> distFrom1 = dijkstra(p, 1);
+    for (int j = 0; j < B; j++) {
+        int P, Q;
+        cin >> P >> Q;
+        int k = distFrom1[P] + distFrom1[Q];
+        cout << k << endl;
+    }
+    
     return 0;
 }
 ```

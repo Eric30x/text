@@ -1,0 +1,17 @@
+# 编译生成的可执行文件
+*.exe
+*.out
+*.o
+
+# 编译中间文件
+*.obj
+*.pdb
+
+# IDE 文件
+.vs/
+*.suo
+*.user
+.DS_Store
+
+# Visual Studio Code
+.vscode/
